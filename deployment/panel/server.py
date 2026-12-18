@@ -167,7 +167,7 @@ class Handler(BaseHTTPRequestHandler):
   try:
    n=int(self.headers['Content-Length']);check(0<n<=12_000_000,'请求过大');o=json.loads(self.rfile.read(n))
    if o['cmd']=='stop':
-    threading.Thread(target=self.server.shutdown,daemon=True).start();return self.send({'msg':'管理台已停止'})
+    self.send({'msg':'管理台已停止'});self.wfile.flush();self.server.shutdown();return
    if o['cmd']=='xlsx':
     b=io.BytesIO()
     with xlsxwriter.Workbook(b,{'in_memory':True,'strings_to_formulas':False,'strings_to_urls':False}) as w:
@@ -188,7 +188,9 @@ if __name__=='__main__':
  host='127.0.0.1:'+str(port);target='http://'+host+'/'
  try:srv=ThreadingHTTPServer(('127.0.0.1',port),Handler)
  except OSError:
-  if requests.get(target+'health',timeout=2).json().get('app')=='trendradar-panel':subprocess.run(['open',target]);sys.exit()
+  if len(sys.argv)>1:raise
+  local=requests.Session();local.trust_env=False
+  if local.get(target+'health',timeout=2).json().get('app')=='trendradar-panel':subprocess.run(['open',target]);sys.exit()
   raise
  print('TrendRadar 管理台  '+target+'    按 Control+C 停止管理台，定时任务不受影响。',flush=True)
  if len(sys.argv)==1:subprocess.Popen(['open',target])

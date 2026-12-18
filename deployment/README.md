@@ -25,8 +25,9 @@ bash deployment/install.sh "$APP"
 "$APP/collect"
 tail -30 "$APP/logs/scheduled.log"
 "$APP/.venv/bin/python" "$APP/manage.py" check
+"$APP/.venv/bin/python" "$APP/check-panel.py"
 open "$APP/管理台.command"
-curl -fsS http://127.0.0.1:18739/health
+curl --noproxy 127.0.0.1 -fsS http://127.0.0.1:18739/health
 ```
 
 管理台只监听本机 127.0.0.1:18739。等待浏览器打开后再检查 health。日常双击 管理台.command 可启动或打开管理台，start.command 采集并打开报告，collect 静默执行。未启用定时任务时也可点击立即采集。若端口已占用，先核对正在运行的实例，不要强制终止其他进程。
