@@ -1,0 +1,7 @@
+#!/bin/zsh -f
+set -eu
+base="${0:A:h}"
+exec > "$base/logs/scheduled.log" 2>&1
+date
+export DOCKER_CONTAINER=true
+exec "$base/start.command"

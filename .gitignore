@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+.cache/
+panel-data/
+logs/
+/output/
+*.sqlite*
+*.db
+*.log
+*.tar.gz

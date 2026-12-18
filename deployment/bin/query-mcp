@@ -1,0 +1,16 @@
+#!/bin/zsh -f
+set -eu
+umask 077
+base="${0:A:h}"
+cd "$base/app"
+export XDG_CACHE_HOME="$base/.cache" PYTHONNOUSERSITE=1 LITELLM_LOCAL_MODEL_COST_MAP=True
+export HOME="$base/.cache" TMPDIR="$base/.cache/"
+unset PYTHONPATH PYTHONHOME
+exec "$base/.venv/bin/python" -u -c '
+import asyncio
+from mcp_server.server import mcp
+allowed={"search_rss","get_latest_rss","get_rss_feeds_status","resolve_date_range"}
+for name in asyncio.run(mcp.get_tools()):
+    if name not in allowed: mcp.remove_tool(name)
+mcp.run(transport="stdio",show_banner=False)
+'

@@ -1,3 +1,11 @@
+## 产业资讯管理台 · macOS 部署分支
+
+**[部署说明与 Agent 指令](deployment/README.md)** · [Agent 操作清单](AGENTS.md) · [下载此分支源码](https://github.com/jiangtao-zha/TrendRadar/archive/refs/heads/feature/portable-industry-radar.zip)
+
+本分支提供 39 个资讯栏目、中文管理台、只读 MCP 和可选的 macOS 定时采集。使用 `bash deployment/install.sh` 安装到独立目录。下方为上游项目说明，其通用安装脚本不会启用此配置。
+
+---
+
 <div align="center" id="trendradar">
 
 <a href="https://github.com/sansan0/TrendRadar" title="TrendRadar">
