@@ -1,0 +1,21 @@
+{
+  "enabled": false,
+  "time": "08:30",
+  "recipients": [],
+  "count": 20,
+  "minimum": 8,
+  "region": "国内优先",
+  "source": "综合",
+  "depth": "标准",
+  "topics": ["国家政策", "先进制造", "人工智能", "机器人", "半导体"],
+  "priority": "",
+  "focus": "优先政策原文、全国性产业事件与有事实支撑的技术进展。",
+  "exclude": "招聘,优惠券,涨停",
+  "image": true,
+  "impact": true,
+  "trend": true,
+  "quote": false,
+  "lens": "产业链",
+  "horizon": "未来一年",
+  "analysis": "深入"
+}

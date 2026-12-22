@@ -1,6 +1,6 @@
 # TrendRadar 产业资讯管理台｜macOS
 
-适用于在另一台 Mac 全新部署。上游基线为 TrendRadar 6.12.0。安装时创建独立环境，复用可用的 Python 3.12 或由 uv 下载。无需 Docker，无需 AI 密钥。首次安装需要网络，建议预留 2 GB。Intel Mac 未实测，Windows 和 Linux 需要另行适配启动项与路径。
+适用于在另一台 Mac 全新部署。上游基线为 TrendRadar 6.12.0。安装时创建独立环境，复用可用的 Python 3.12 或由 uv 下载。采集和本地查询无需 Docker 或 AI 密钥。每日简报需自行开通 DeepSeek API 和 QQ 邮箱 SMTP。首次安装需要网络，建议预留 2 GB。Intel Mac 未实测，Windows 和 Linux 需要另行适配启动项与路径。
 
 ### 给 Agent 的指令
 
@@ -32,7 +32,7 @@ curl --noproxy 127.0.0.1 -fsS http://127.0.0.1:18739/health
 
 管理台只监听本机 127.0.0.1:18739。等待浏览器打开后再检查 health。日常双击 管理台.command 可启动或打开管理台，start.command 采集并打开报告，collect 静默执行。未启用定时任务时也可点击立即采集。若端口已占用，先核对正在运行的实例，不要强制终止其他进程。
 
-查看 logs/scheduled.log 的抓取结果、output/rss/YYYY-MM-DD.db 与 output/html/latest/current.html。部分网站可能受网络限制、页面改版或 30 天内未更新影响。日志若仅提示远程存储未配置，核实本地入库即可。默认只用本地存储，关闭热榜、推送、付费 AI 和联网搜索。
+查看 logs/scheduled.log 的抓取结果、output/rss/YYYY-MM-DD.db 与 output/html/latest/current.html。部分网站可能受网络限制、页面改版或 30 天内未更新影响。日志若仅提示远程存储未配置，核实本地入库即可。默认只用本地存储，热榜、推送、付费 AI 和联网搜索均关闭。
 
 ### 3. 可选集成
 
@@ -55,15 +55,50 @@ MCP 注册优先使用 PATH 内的 codex，再尝试 ChatGPT.app 内置 CLI。�
 - 数据库和报告默认保留 30 天。备份在 panel-data/backups，恢复按钮仅恢复同日数据库。迁移时先停采集，复制需要的日库与收藏、分组文件，并在恢复前备份目标目录。旧配置可能含私密信息，请勿提交。
 - 升级时先在新目录验证，再从旧目录执行下面的解绑步骤。不要同时运行两个默认端口的管理台。
 
-### 5. 解除集成或卸载
+### 5. 可选的每日简报
+
+保持当前终端的 APP 变量。新安装默认暂停，收件人为空。安装器从 `evening/settings.example.json` 初始化 `evening/settings.json`。请先完成一次采集，检查候选内容，再按需开通发信。
+
+1. 启用 QQ 邮箱的 SMTP 服务，准备客户端授权码和 DeepSeek API Key。在 Mac 终端执行以下命令。邮箱地址在终端输入，两项凭据在系统隐藏输入框填写，SMTP 登录验证不会发送邮件。
+
+   ```bash
+   "$APP/.venv/bin/python" "$APP/manage.py" mail
+   ```
+
+2. 打开[每日简报设置](http://127.0.0.1:18739/#daily)，在「时间与投递」填写收件人、生成时间。如需定时发送，打开自动生成，保存设置。程序创建当前用户的 `local.trendradar.evening` 任务。关闭自动生成并保存会移除本安装的简报任务。采集调度与简报调度独立。
+3. 在推荐偏好调整关键词和事件权重。目标 1–30 条，最低发送条数不能高于目标。分组打开后显示行业研判。预览读取已投递的历史稿，首次投递前没有历史样例。预览不会调用模型。
+4. 「重新发送今日简报」会真实投递。无稿时先生成，已有稿件时复用存档。确认日期和收件人，必要时只选一个邮箱。投递状态待确认时先核查 SMTP 与收件箱。
+5. 失败信息见管理台运行日志与 `logs/briefing.jsonl`。定时任务失败会尝试通过本机通知和发件邮箱告警。网络断开时告警邮件也可能失败。
+
+**隐私与费用**。启用简报后，候选标题、部分正文和摘要、偏好与分析指令会发往 DeepSeek，可能产生费用。各收件人独立投递。发件地址在本机 `evening/sender.txt`，凭据按安装路径隔离在登录钥匙串。迁移到其他目录时重新配置。不得将本机账户文件随源码分发。
+
+### 6. 可选的智能唤醒
+
+需先启用本安装的采集调度，再使用有 Xcode Command Line Tools 的 Mac。第一条仅编译并运行测试。第二条通过系统授权框安装独立服务，只有需要此功能时才运行。
 
 ```bash
+"$APP/.venv/bin/python" "$APP/smartwake/service.py" test
+"$APP/.venv/bin/python" "$APP/smartwake/service.py" install
+pmset -g sched
+```
+
+管理台「采集调度」中可设置提前 1–15 分钟和开关。唤醒服务仅在接通电源时安排唤醒。保持用户已登录、屏盖打开且网络可用。关机、合盖或钥匙串锁定可能影响执行。服务为 `local.trendradar.wake.<uid>`，只管理自身事件。与旧版同名时不要强行替换。
+
+### 7. 升级和卸载
+
+先停管理台并等待采集、投递结束。将需保留的日库、简报存档和配置备份至安装目录外。在新目录完成检查后才切换任务。旧版若无 `manage.py`，使用对应版本的卸载入口。不要删除其他安装的任务或服务。
+
+以下命令用于单独解除集成，只执行已启用的项目。使用唤醒服务时先移除它，再停用调度。
+
+```bash
+"$APP/.venv/bin/python" "$APP/smartwake/service.py" remove
+"$APP/.venv/bin/python" "$APP/manage.py" stop-brief
 "$APP/.venv/bin/python" "$APP/manage.py" unschedule
 "$APP/.venv/bin/python" "$APP/manage.py" unregister
 ```
 
-完整卸载请先将要保留的备份复制到安装目录外，停止管理台和采集，双击 uninstall.command 并确认。若没有 Codex CLI，请在客户端手动移除对应的 MCP，确认调度已取消后将安装目录移入废纸篓。源码目录可独立保留或删除。
+完整卸载请双击 `uninstall.command`，确认后解除集成、清理本安装的简报凭据并将目录移入废纸篓。若没有 Codex CLI，需先在使用的客户端手动取消 MCP 注册。源码仓库与安装目录可以独立保留。
 
-### 6. 生成精简源码包
+### 8. 生成精简源码包
 
 在 Git 仓库根目录执行 `bash deployment/package.sh`。脚本只打包 HEAD 提交的部署必需源码、配置模板、许可证、锁文件和说明，并输出 SHA-256。接收方用 `shasum -a 256 文件名` 校验，解压后按第 1 步安装。

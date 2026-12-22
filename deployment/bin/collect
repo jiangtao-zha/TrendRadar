@@ -3,5 +3,8 @@ set -eu
 base="${0:A:h}"
 exec > "$base/logs/scheduled.log" 2>&1
 date
+if [[ -f "$base/smartwake/installed" && -s /Library/PrivilegedHelperTools/local.trendradar.wake.$UID/plan ]]; then
+ /usr/bin/caffeinate -s -t 1800 -w $$ </dev/null >/dev/null 2>&1 &
+fi
 export DOCKER_CONTAINER=true
 exec "$base/start.command"

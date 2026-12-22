@@ -9,12 +9,15 @@ command -v uv >/dev/null || { echo '请先安装 uv 并将它加入 PATH。'; ex
 mkdir -p "$(dirname "$dest")"
 mkdir "$dest"
 trap 'echo "安装中断，未注册调度或 MCP。检查并移走未完成目录 $dest 后重试。" >&2' ERR
-mkdir -p "$dest"/{app,logs,output,.cache}
+mkdir -p "$dest"/{app,logs,output,.cache,panel,evening,smartwake}
 cp -R trendradar mcp_server version version_configs version_mcp LICENSE "$dest/app/"
 cp -R config "$dest/"
 cp deployment/profile/* "$dest/config/"
 cp deployment/industry_sources.py "$dest/app/"
-cp -R deployment/panel "$dest/"
+cp deployment/panel/*.py deployment/panel/{index.html,app.js,style.css} "$dest/panel/"
+cp deployment/evening/*.py deployment/evening/settings.example.json "$dest/evening/"
+cp deployment/smartwake/{service.py,wake.m} "$dest/smartwake/"
+cp "$dest/evening/settings.example.json" "$dest/evening/settings.json"
 cp deployment/bin/* "$dest/"
 cp deployment/README.md "$dest/部署说明.md"
 chmod 700 "$dest"/*.command "$dest"/{collect,query-mcp}

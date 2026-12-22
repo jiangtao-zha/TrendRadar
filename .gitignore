@@ -12,3 +12,13 @@ logs/
 *.db
 *.log
 *.tar.gz
+/index.html
+/deployment/evening/settings.json
+/deployment/evening/sender.txt
+/deployment/evening/issues/
+/deployment/evening/run.lock
+/deployment/smartwake/wake
+/deployment/smartwake/installed
+.ruff_cache/
+.pytest_cache/
+/deployment/smartwake/*.dSYM/
